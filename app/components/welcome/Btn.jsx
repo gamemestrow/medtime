@@ -9,6 +9,7 @@ import {
 import { app, db } from "../../../lib/config.js";
 import { useRouter } from "next/navigation";
 import { addDoc, collection } from "firebase/firestore";
+import axios from "axios";
 
 const provider = new GoogleAuthProvider();
 const auth = getAuth(app);
@@ -22,22 +23,24 @@ const Btn = () => {
                 const credential =
                     GoogleAuthProvider.credentialFromResult(result);
                 const user = result.user;
-                console.log(user)
+                console.log(user.email);
 
-                const addMedicine = async () => {
+                const createuser = async () => {
                     try {
-                        const docRef = await addDoc(collection(db, "users"), {
-                            emailId:user.email,
-                            meditions:[],
-                        });
+                        await axios
+                            .post("api/createuser", { email:user.email })
+                            .then(function (response) {
+                                console.log(response);
+                            })
+                            .catch(function (error) {
+                                console.log(error);
+                            });
                         console.log("Document written with ID: ", docRef.id);
                     } catch (e) {
                         console.error("Error adding document: ", e);
                     }
                 };
-                addMedicine()
-
-                console.log(user);
+                createuser();
 
                 router.push("/"); // ✅ correct redirect
             })

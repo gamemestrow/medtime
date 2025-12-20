@@ -4,31 +4,42 @@ import { collection, addDoc } from "firebase/firestore";
 import { app, db } from "@/lib/config";
 import { getAuth } from "firebase/auth";
 import { query, where, getDocs } from "firebase/firestore";
+import { onAuthStateChanged } from "firebase/auth";
+import axios from "axios";
 
 const FormMain = () => {
-    const auth = getAuth(app);
+    const [email, setemail] = useState("");
 
     const [medDetail, setmedDetail] = useState({
-        user: auth.currentUser.uid,
+        name: "",
+        email,
         startDate: "",
         endDate: "",
         times: "",
     });
 
+    const auth = getAuth();
+    useEffect(() => {
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                console.log("User logged in:", user.email);
+                setemail(user.email);
+            } else {
+                console.log("No user");
+            }
+        });
+    }, []);
+
     const addMedicine = async () => {
         try {
-            const docRef = await addDoc(collection(db, "meditions"), medDetail);
-            const q = query(
-                collection(db, "users"),
-                where("email", "==", auth.currentUser.email)
-            );
-            console.log("object")
-            const querySnapshot = await getDocs(q);
-            querySnapshot.forEach((doc) => {
-                console.log(doc.id, " => ", doc.data());
-            });
-
-            console.log("Document written with ID: ", docRef.id);
+            await axios
+                .post("api/formSub", medDetail)
+                .then(function (response) {
+                    console.log(response);
+                })
+                .catch(function (error) {
+                    console.log(error);
+                });
         } catch (e) {
             console.error("Error adding document: ", e);
         }
@@ -37,12 +48,30 @@ const FormMain = () => {
     const submitHandler = (e) => {
         e.preventDefault();
         addMedicine();
-        console.log(medDetail);
+        setmedDetail({
+            name: "",
+            email,
+            startDate: "",
+            endDate: "",
+            times: "",
+        });
     };
 
     return (
         <form className="flex flex-col text-2xl rounded-2xl p-20 gap-4 border border-slate-700">
-            <div className=""></div>
+            <div className="">
+                <input
+                    type="text"
+                    placeholder="Name of medicine"
+                    value={medDetail.name}
+                    onChange={(e) =>
+                        setmedDetail({
+                            ...medDetail,
+                            name: e.target.value,
+                        })
+                    }
+                />
+            </div>
             <div>
                 Start
                 <input
@@ -52,7 +81,8 @@ const FormMain = () => {
                         setmedDetail({
                             ...medDetail,
                             startDate: e.target.value,
-                        })
+                        },
+                    console.log(e.target.value))
                     }
                 />
             </div>

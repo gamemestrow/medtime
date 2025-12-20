@@ -3,36 +3,44 @@ import React, { use, useEffect, useState } from "react";
 import Year from "./Year";
 import Months from "./Months";
 import DateandTime from "./DateandTime";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/lib/config";
-
 
 const DateGrids = () => {
+
     const [stEndDate, setstEndDate] = useState({ startDate: "", endDate: "" });
-
-
 
     useEffect(() => {
         const getDate = async () => {
-            const docRef = doc(db, "users", "rdROu8b6ekJ7W16bYRX5");
-            const docSnap = await getDoc(docRef);
+                    
+                    const docSnap = await getDoc(docRef);
 
-            if (docSnap.exists()) {
-                const data = docSnap.data();
-                setstEndDate({
-                    startDate: data.startDate,
-                    endDate: data.endDate,
-                });
-            } else {
-                // docSnap.data() will be undefined in this case
-                console.log("No such document!");
-            }
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        setstEndDate({
+                            startDate: data.startDate,
+                            endDate: data.endDate,
+                        });
+                    } else {
+                        // docSnap.data() will be undefined in this case
+                        console.log("No such document!");
+                    }
+                    const data = await axios
+                        .get("/api/getdocs")
+                        .then(function (response) {
+                            console.log(response);
+                        })
+                        .catch(function (error) {
+                            console.log(error);
+                        });
+                    console.log(data);
+
         };
         getDate();
+    }, []);
 
-        // const hit = async () => {
-        //     await 
-        // }
+    useEffect(() => {
+        fetch("/api/reminders")
+            .then((res) => res.json())
+            .then((data) => console.log(data));
     }, []);
 
     const monthdays = (e) => {
